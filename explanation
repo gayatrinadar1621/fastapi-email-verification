@@ -1,0 +1,82 @@
+# Email Verification
+
+Email verification does NOT verify that:
+“This email address exists in real life”
+It verifies:
+“The person who signed up has access to this email inbox.”
+
+Why Do We Need Email Verification?
+
+Without verification:
+Anyone can register using, fake@email.com, someone else's email
+You send password reset later → wrong person receives it
+Spam / bot accounts increase
+
+So verification ensures:
+The user controls that mailbox.
+
+-------------------------------------------------------------------
+
+How do we verify email?
+On signup, we generate a secure token and send it via email.
+The verification link is an endpoint containing that token.
+When the user clicks the link, we verify the token.
+If the token is valid, we mark the email as verified.
+For this, we use itsdangerous. itsdangerous is a Python library used for securely passing trusted data to untrusted environments, such as HTTP cookies or URL parameters.
+
+Using itsdangerous is generally preferred over JWT for email verification because it is specifically designed for generating secure, short-lived, signed tokens meant for URL usage, rather than long-term authentication. While JWTs are larger, harder to securely invalidate, and often mistaken for encrypted (they are only base64-encoded), itsdangerous provides a more lightweight, specialized approach for a one-time verification link
+
+-------------------------------------------------------------------
+
+Note:
+This is the clone of 5.auth_in_fastapi, we will extend this to add email verification. 
+
+-------------------------------------------------------------------
+
+Setting Up email and testing our email setup by sending dummy mail: 
+
+1. pip install fastapi-mail
+2. We put all crdentials in .env and add them in config.py
+3. Create src/mail.py to configure mail settings.
+4. In routes.py, sendmail endpoint to test our mail
+
+-------------------------------------------------------------------
+
+Logic of verification : 
+Signup
+   ↓
+Save user (is_verified=False)
+   ↓
+Generate secure token
+   ↓
+Send email
+   ↓
+User clicks link
+   ↓
+Verify token
+   ↓
+Update is_verified=True
+
+-------------------------------------------------------------------
+
+Implementation : 
+
+1. Modify the models.py to include is_verified field. Do alembic migrations.
+
+2. Set up itsdangerous to create and verify token. 
+   pip install itsdangerous
+   
+   Then inside src/auth/utils.py, add logic to create and decode token. 
+   This will be used to generate the token and decode it for verification.
+
+3. Modify signup route to send verification email.
+   After adding user to database, we genrate a token, put that token in a link and send the link via mail.
+
+4. Create a route to verify email.
+   When this is hit, the token is fetched from the request, it is decoded to get the email. From email, we fetch user. 
+   If user is found, we update the database to make the field is_verified as True. 
+
+5. Protect the endpoint by allowing access only if the account is verified. For this we change in src/auth/dependencies.py
+
+-------------------------------------------------------------------
+

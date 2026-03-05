@@ -1,2 +1,2 @@
-# fastapi-email-verification
-Email verification in FastAPI
+# fastapi-auth
+Authentication in FastAPI
